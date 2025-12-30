@@ -1,0 +1,12 @@
+SCENARIO CinemaMode
+  MANUAL
+  
+  LOG "Pripremam sobu za film..."
+  SET MainLight.State = OFF
+  SET LedStrip.State = ON
+  SET LedStrip.Level = 10
+  SET Blinds.State = CLOSED
+  SET DoorLock.State = LOCKED
+  
+  LOG "Uzivajte u filmu!"
+END

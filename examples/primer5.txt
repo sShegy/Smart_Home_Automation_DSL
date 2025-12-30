@@ -1,0 +1,9 @@
+SCENARIO FireEmergency
+  WHEN SmokeSensor.State == DETECTED OR TempSensor.Value > 50
+  
+  LOG "OPASNOST: POZAR DETEKTOVAN!"
+  SET DoorLock.State = UNLOCKED
+  SET AllLights.Level = 100
+  SET Ventilation.State = OFF
+  SET Alarm.State = ON
+END

@@ -1,0 +1,13 @@
+SCENARIO EnergySaver
+  WHEN WindowSensor.State == OPEN
+  
+  LOG "Prozor je otvoren, cekam 60 sekundi..."
+  WAIT 60 SEC
+  
+  IF WindowSensor.State == OPEN THEN
+    SET Heater.State = OFF
+    LOG "Grejanje iskljuceno radi ustede energije."
+  ELSE
+    LOG "Prozor je zatvoren, grejanje ostaje upaljeno."
+  END
+END

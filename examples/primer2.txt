@@ -1,0 +1,14 @@
+SCENARIO MorningRoutine
+  WHEN Time.Value == "07:00"
+  
+  LOG "Dobro jutro! Zapocinjem rutinu."
+  SET Blinds.Level = 20
+  SET CoffeeMachine.State = ON
+  
+  WAIT 10 MIN
+  
+  SET Blinds.Level = 100
+  SET Speaker.State = ON
+  SET Speaker.Volume = 30
+  LOG "Jutarnja rutina zavrsena."
+END

@@ -1,0 +1,16 @@
+SCENARIO VacationMode
+  // Aktivira se uvece
+  WHEN Time.Value > "19:00" AND Time.Value < "23:00"
+  
+  LOG "Simulacija prisustva aktivna."
+  
+  REPEAT 5 TIMES
+    SET LivingRoomLight.State = ON
+    WAIT RANDOM(15, 45) MIN
+    
+    SET LivingRoomLight.State = OFF
+    WAIT RANDOM(10, 30) MIN
+  END
+  
+  LOG "Simulacija zavrsena za veceras."
+END
