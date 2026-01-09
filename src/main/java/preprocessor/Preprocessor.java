@@ -20,7 +20,6 @@ public class Preprocessor {
                 if (c == '"') {
                     insideString = !insideString;
                 }
-                // Ako nađemo // a nismo unutar stringa, to je komentar
                 if (!insideString && c == '/' && line.charAt(i + 1) == '/') {
                     commentIndex = i;
                     break;

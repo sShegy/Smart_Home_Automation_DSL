@@ -16,30 +16,32 @@ public class Main {
     public static void main(String[] args) {
         try {
             String sourceCode;
-            
-            // Učitavanje koda
+            boolean simulationMode = false; // Podrazumevano je PRAVO vreme (Real mode)
+
+
             if (args.length > 0) {
                 sourceCode = new String(Files.readAllBytes(Paths.get(args[0])));
+
+                if (args.length > 1 && args[1].equals("--sim")) {
+                    simulationMode = true;
+                    System.out.println(">>> REŽIM RADA: SIMULACIJA (Bez čekanja)");
+                }
             } else {
-                // Hardkodovan primer za testiranje ako nema fajla
-                sourceCode = 
-                    "SCENARIO TestScenario\n" +
-                    "  WHEN WindowSensor.State == OPEN\n" +
-                    "  SET Heater.State = OFF\n" +
-                    "  LOG \"URL: http://google.com\" // Komentar posle stringa\n" +
-                    "  WAIT 2 SEC\n" +
-                    "END";
+                sourceCode =
+                        "SCENARIO Test\n" +
+                                "  LOG \"Nema fajla, pokrecem test...\"\n" +
+                                "  WAIT 2 SEC\n" +
+                                "END";
+                simulationMode = true;
             }
 
             System.out.println("--- 1. PRETPROCESIRANJE ---");
             Preprocessor preprocessor = new Preprocessor(sourceCode);
             String cleanCode = preprocessor.process();
-            // System.out.println(cleanCode);
 
             System.out.println("--- 2. LEKSIČKA ANALIZA ---");
             Lexer lexer = new Lexer(cleanCode);
             List<Token> tokens = lexer.tokenize();
-            // tokens.forEach(System.out::println);
 
             System.out.println("--- 3. SINTAKSNA ANALIZA ---");
             Parser parser = new Parser(tokens);
@@ -50,7 +52,7 @@ public class Main {
             program.accept(semantic);
 
             System.out.println("--- 5. INTERPRETACIJA ---");
-            Interpreter interpreter = new Interpreter();
+            Interpreter interpreter = new Interpreter(simulationMode);
             program.accept(interpreter);
 
         } catch (Exception e) {
