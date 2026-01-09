@@ -9,7 +9,6 @@ public class Lexer {
     private final String input;
     private final List<Token> tokens = new ArrayList<>();
 
-    // Regex hvata: Ključne reči, Brojeve, Stringove, Operatore, Identifikatore
     private static final Pattern PATTERN = Pattern.compile(
         "\\b(SCENARIO|WHEN|SET|IF|THEN|ELSE|WAIT|LOG|REPEAT|TIMES|END|MANUAL|AND|OR|RANDOM|" +
         "SEC|MIN|PERCENT|ON|OFF|OPEN|CLOSED|LOCKED|UNLOCKED|DETECTED)\\b|" + // 1. Keywords

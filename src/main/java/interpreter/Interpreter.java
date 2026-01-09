@@ -8,15 +8,42 @@ import java.util.Random;
 
 public class Interpreter implements ASTVisitor<Object> {
 
-    // Memorija pametne kuće (Device.Property -> Value)
     private final Map<String, Object> memory = new HashMap<>();
     private final Random random = new Random();
 
+    private boolean simulationMode = false;
+
+    public Interpreter(boolean simulationMode) {
+        this.simulationMode = simulationMode;
+        initMemory();
+    }
+
     public Interpreter() {
-        // Inicijalno stanje (Simulacija senzora)
+        this(false);
+    }
+
+    private void initMemory() {
+        memory.put("SmokeSensor.State", "DETECTED" );   // "DETECTED" / "SAFE"
+        memory.put("TempSensor.Value", 85.0 );      //  85.0 / 25.0
+
         memory.put("WindowSensor.State", "OPEN");
-        memory.put("Time.Value", "07:00");
-        memory.put("TempSensor.Value", 25.0);
+        memory.put("Time.Value", "20:00"); // "20:00" / "07:00
+
+        memory.put("DoorLock.State", "LOCKED");
+        memory.put("Ventilation.State", "ON");
+        memory.put("Alarm.State", "OFF");
+        memory.put("AllLights.Level", 0.0);
+
+        memory.put("Heater.State", "OFF");
+        memory.put("Blinds.Level", 0.0);
+        memory.put("Blinds.State", "CLOSED");
+        memory.put("MainLight.State", "OFF");
+        memory.put("LivingRoomLight.State", "OFF");
+        memory.put("LedStrip.State", "OFF");
+        memory.put("LedStrip.Level", 0.0);
+        memory.put("CoffeeMachine.State", "OFF");
+        memory.put("Speaker.State", "OFF");
+        memory.put("Speaker.Volume", 0.0);
     }
 
     @Override
@@ -30,7 +57,7 @@ public class Interpreter implements ASTVisitor<Object> {
     @Override
     public Object visit(Scenario scenario) {
         System.out.println("\n>>> Pokrećem scenario: " + scenario.getName());
-        
+
         boolean shouldRun = false;
         if (scenario.getTrigger() == null) {
             System.out.println("    Tip: MANUAL (Izvršavam odmah)");
@@ -76,12 +103,16 @@ public class Interpreter implements ASTVisitor<Object> {
             long millis = 0;
             if (cmd.getUnit() == TokenType.SEC) millis = (long) (val * 1000);
             if (cmd.getUnit() == TokenType.MIN) millis = (long) (val * 60000);
-            
-            System.out.println("[WAIT] Čekam " + val + " " + cmd.getUnit());
-            try {
-                Thread.sleep(millis);
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+
+            if (simulationMode) {
+                System.out.println("[SIMULATION] Preskačem čekanje od " + val + " " + cmd.getUnit());
+            } else {
+                System.out.println("[WAIT] Čekam " + val + " " + cmd.getUnit() + "...");
+                try {
+                    Thread.sleep(millis);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
             }
         }
         return null;
@@ -121,10 +152,7 @@ public class Interpreter implements ASTVisitor<Object> {
         Object left = expr.getLeft().accept(this);
         Object right = expr.getRight().accept(this);
 
-        if (left == null || right == null) {
-            System.err.println("Greška: Vrednost je null (možda nepostojeći uređaj?)");
-            return false;
-        }
+        if (left == null || right == null) return false;
 
         if (left instanceof Double && right instanceof Double) {
             double l = (Double) left;
@@ -143,7 +171,7 @@ public class Interpreter implements ASTVisitor<Object> {
         if (left instanceof String && right instanceof String) {
             String l = (String) left;
             String r = (String) right;
-            int compare = l.compareTo(r); // Vraća <0, 0, ili >0
+            int compare = l.compareTo(r);
             switch (expr.getOperator()) {
                 case GREATER: return compare > 0;
                 case LESS: return compare < 0;
@@ -165,7 +193,7 @@ public class Interpreter implements ASTVisitor<Object> {
             if (expr.getOperator() == TokenType.OR) return l || r;
         }
 
-        return null;
+        return false;
     }
 
     @Override
@@ -176,7 +204,7 @@ public class Interpreter implements ASTVisitor<Object> {
     @Override
     public Object visit(DeviceProperty prop) {
         String key = prop.getDevice() + "." + prop.getProperty();
-        return memory.getOrDefault(key, 0.0); // Vraća 0.0 ako ne postoji
+        return memory.getOrDefault(key, 0.0);
     }
 
     @Override
